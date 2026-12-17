@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Analisi Investimenti Immobiliari - Città e Quartieri</title>
+<style>
+body{margin:0;background:#0f172a;color:#f8fafc;font-family:system-ui,-apple-system,sans-serif;padding:14px}
+.wrap{max-width:1380px;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #334155;padding-bottom:12px;margin-bottom:16px;flex-wrap:wrap;gap:10px}
+h1{margin:0;font-size:1.3rem}
+.sub{color:#94a3b8;font-size:.83rem;margin-top:3px}
+button{padding:7px 11px;border:none;border-radius:6px;font-weight:700;cursor:pointer;font-size:.79rem;transition:opacity .15s}
+button:hover{opacity:.9}
+button:disabled{opacity:.5;cursor:wait}
+.b-grn{background:#34d399;color:#0f172a}.b-blu{background:#38bdf8;color:#0f172a}.b-ai{background:#818cf8;color:#0f172a}.b-amb{background:#fbbf24;color:#0f172a}
+.b-out{background:transparent;border:1px solid #334155;color:#f8fafc}
+.btn-row{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px;margin-bottom:20px}
+.card{background:#1e293b;border:1px solid #334155;border-radius:10px;padding:15px}
+.ch{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #334155;padding-bottom:6px;margin-bottom:8px;color:#38bdf8;font-weight:700;gap:8px;flex-wrap:wrap}
+.sec{font-size:.73rem;color:#fbbf24;text-transform:uppercase;margin:13px 0 4px;font-weight:700;letter-spacing:.3px}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.r3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+label{display:block;font-size:.75rem;color:#94a3b8;margin-top:4px;position:relative}
+input{width:100%;padding:7px 8px;border-radius:5px;border:1px solid #334155;background:#0b1120;color:#f8fafc;margin-top:2px;box-sizing:border-box;font-size:.88rem}
+input:focus{outline:1px solid #38bdf8;border-color:#38bdf8}
+.mode-bar{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#0b1120;padding:4px;border-radius:6px;border:1px solid #334155;margin:4px 0}
+.mode-btn{padding:6px;border-radius:4px;font-size:.74rem;font-weight:700;background:transparent;color:#94a3b8;border:none;cursor:pointer;text-align:center}
+.mode-btn.act{background:#38bdf8;color:#0f172a}
+.dd{position:absolute;top:100%;left:0;right:0;background:#0f172a;border:1px solid #38bdf8;border-radius:6px;margin-top:3px;max-height:230px;overflow-y:auto;z-index:100;box-shadow:0 10px 25px rgba(0,0,0,.75);display:none}
+.dd.open{display:block}
+.dd-it{padding:8px 10px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e293b;font-size:.83rem;color:#f8fafc;gap:8px}
+.dd-it:last-child{border-bottom:none}
+.dd-it:hover{background:#1e293b}
+.dd-sub{font-size:.71rem;color:#94a3b8;display:block}
+.dd-tag{font-size:.7rem;color:#38bdf8;background:rgba(56,189,248,.12);padding:2px 6px;border-radius:4px;font-weight:600;white-space:nowrap}
+.dd-tag.new{color:#fbbf24;background:rgba(251,191,36,.12)}
+.mkt-box{background:#0b1120;border:1px solid #334155;border-radius:6px;padding:8px 10px;margin-top:8px;font-size:.76rem}
+.mkt-row{display:flex;justify-content:space-between;align-items:center;padding:3px 0;border-bottom:1px dashed #1e293b;gap:6px}
+.mkt-row:last-child{border-bottom:none}
+.mkt-lbl{color:#94a3b8}
+.mkt-val{color:#e2e8f0;font-weight:600;text-align:right}
+.box{background:#0b1120;border-radius:6px;padding:10px;margin-top:10px;border-left:3px solid #38bdf8;font-size:.83rem}
+.box.g{border-left-color:#34d399}.box.a{border-left-color:#fbbf24}
+.bt{font-size:.7rem;text-transform:uppercase;color:#94a3b8;font-weight:700;margin-bottom:4px}
+.ln{display:flex;justify-content:space-between;margin:3px 0}
+.neg{color:#f87171;font-weight:700}.pos{color:#34d399;font-weight:700}.blu{color:#38bdf8;font-weight:700}
+.note{font-size:.74rem;color:#34d399;margin-top:6px;min-height:16px;line-height:1.35}.note.err{color:#f87171}
+.chart{background:#1e293b;border:1px solid #334155;border-radius:10px;padding:15px}
+.chart-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px}
+.leg{display:flex;gap:14px;font-size:.78rem;color:#cbd5e1;flex-wrap:wrap}
+.leg span{display:inline-flex;align-items:center;gap:5px}
+.dot{width:10px;height:10px;border-radius:2px;display:inline-block}
+canvas{width:100%;height:280px;display:block}
+.disc{margin-top:16px;text-align:center;font-size:.73rem;color:#64748b;line-height:1.4}
+@media(max-width:480px){.grid{grid-template-columns:1fr}.r3{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Analisi Investimenti Immobiliari</h1>
+      <div class="sub">Seleziona città e quartiere, imposta i <b>m²</b> o il <b>capitale</b> e confronta affitto 4+4, transitorio e breve termine.</div>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+      <button class="b-blu" onclick="shareLink()">Condividi Link</button>
+      <button class="b-grn" onclick="csv()">Esporta CSV</button>
+      <button class="b-out" onclick="exportDB()">Backup DB</button>
+      <button class="b-out" onclick="document.getElementById('imp').click()">Carica DB</button>
+      <input type="file" id="imp" accept=".json" style="display:none" onchange="importDB(event)">
+      <button class="b-out" onclick="rst()">Azzera</button>
+    </div>
+  </div>
+  <div class="grid" id="G"></div>
+  <div class="chart">
+    <div class="chart-hd">
+      <div style="font-weight:700">Confronto Patrimonio Netto a 10 Anni</div>
+      <div class="leg">
+        <span><i class="dot" style="background:#38bdf8"></i>Medio/Lungo Termine</span>
+        <span><i class="dot" style="background:#34d399"></i>Affitto a Breve Termine</span>
+        <span><i class="dot" style="background:#f87171"></i>Valore Negativo</span>
+      </div>
+    </div>
+    <canvas id="C"></canvas>
+  </div>
+  <div class="disc">Simulatore a scopo puramente informativo. I valori stimati dall'intelligenza artificiale rappresentano medie indicative di mercato e non costituiscono consulenza finanziaria, fiscale o immobiliare.</div>
+</div>
+<script>
+const DEF={
+  "livorno|centro - quartiere venezia":{citta:"Livorno",quartiere:"Centro - Quartiere Venezia",pmq:2350,acq:10,mt:3.3,propTax:1250,riv:1.5,inf:2,amq:12.8,amqMin:10.5,amqMax:15.0,amqTrans:14.5,ol:95,sl:11,tl:21,adr:110,adrMin:80,adrMax:150,ob:66,cb:25,fb:1750,tb:21,info:"Livorno Centro/Venezia: 4+4 ~10.5-15 €/mq | B&B/Hotel ~80-150 €/notte"},
+  "livorno|ardenza - lungomare":{citta:"Livorno",quartiere:"Ardenza - Lungomare",pmq:2650,acq:10,mt:3.3,propTax:1350,riv:1.6,inf:2,amq:13.5,amqMin:11.5,amqMax:16.0,amqTrans:15.5,ol:95,sl:11,tl:21,adr:120,adrMin:85,adrMax:165,ob:64,cb:25,fb:1800,tb:21,info:"Livorno Ardenza: 4+4 ~11.5-16 €/mq | B&B/Hotel ~85-165 €/notte"},
+  "livorno|montenero - antignano":{citta:"Livorno",quartiere:"Montenero - Antignano",pmq:2550,acq:10,mt:3.3,propTax:1300,riv:1.5,inf:2,amq:12.5,amqMin:10.5,amqMax:14.8,amqTrans:14.2,ol:95,sl:11,tl:21,adr:115,adrMin:80,adrMax:160,ob:62,cb:25,fb:1750,tb:21,info:"Livorno Montenero/Antignano: 4+4 ~10.5-14.8 €/mq | B&B ~80-160 €/notte"},
+  "livorno|coteto - salviano - la rosa":{citta:"Livorno",quartiere:"Coteto - Salviano - La Rosa",pmq:2050,acq:10,mt:3.3,propTax:1150,riv:1.3,inf:2,amq:11.2,amqMin:9.5,amqMax:13.0,amqTrans:12.5,ol:95,sl:11,tl:21,adr:90,adrMin:65,adrMax:120,ob:58,cb:25,fb:1650,tb:21,info:"Livorno Coteto/Salviano: 4+4 ~9.5-13 €/mq | B&B ~65-120 €/notte"},
+  "livorno|borgo cappuccini - porta a mare":{citta:"Livorno",quartiere:"Borgo Cappuccini - Porta a Mare",pmq:2200,acq:10,mt:3.3,propTax:1200,riv:1.4,inf:2,amq:12.0,amqMin:10.0,amqMax:14.0,amqTrans:13.5,ol:95,sl:11,tl:21,adr:105,adrMin:75,adrMax:140,ob:64,cb:25,fb:1700,tb:21,info:"Livorno Porta a Mare: 4+4 ~10-14 €/mq | B&B ~75-140 €/notte"},
+  "pisa|centro - lungarni":{citta:"Pisa",quartiere:"Centro - Lungarni",pmq:3450,acq:10,mt:3.3,propTax:1550,riv:1.8,inf:2,amq:16.0,amqMin:13.5,amqMax:19.0,amqTrans:18.0,ol:96,sl:11,tl:21,adr:130,adrMin:95,adrMax:180,ob:71,cb:25,fb:1900,tb:21,info:"Pisa Lungarni: 4+4 ~13.5-19 €/mq | B&B/Hotel ~95-180 €/notte"},
+  "pisa|porta a lucca - i passaggi":{citta:"Pisa",quartiere:"Porta a Lucca - I Passaggi",pmq:3100,acq:10,mt:3.3,propTax:1450,riv:1.6,inf:2,amq:14.5,amqMin:12.5,amqMax:17.0,amqTrans:16.5,ol:96,sl:11,tl:21,adr:115,adrMin:85,adrMax:155,ob:67,cb:25,fb:1800,tb:21,info:"Pisa Porta a Lucca: 4+4 ~12.5-17 €/mq | B&B ~85-155 €/notte"},
+  "pisa|cisanello - pisanova":{citta:"Pisa",quartiere:"Cisanello - Pisanova",pmq:2650,acq:10,mt:3.3,propTax:1300,riv:1.5,inf:2,amq:13.5,amqMin:11.5,amqMax:15.5,amqTrans:15.2,ol:96,sl:11,tl:21,adr:105,adrMin:75,adrMax:140,ob:66,cb:25,fb:1750,tb:21,info:"Pisa Cisanello: 4+4 ~11.5-15.5 €/mq | Affitti ospedale/B&B ~75-140 €/notte"},
+  "pisa|marina di pisa - tirrenia":{citta:"Pisa",quartiere:"Marina di Pisa - Tirrenia",pmq:3250,acq:10,mt:3.3,propTax:1500,riv:1.7,inf:2,amq:13.0,amqMin:11.0,amqMax:15.5,amqTrans:15.0,ol:94,sl:11,tl:21,adr:145,adrMin:90,adrMax:220,ob:62,cb:25,fb:1850,tb:21,info:"Litorale Pisano: 4+4 ~11-15.5 €/mq | Mare/B&B ~90-220 €/notte"},
+  "milano|centro storico":{citta:"Milano",quartiere:"Centro Storico",pmq:9800,acq:10,mt:3.3,propTax:2600,riv:2.4,inf:2,amq:34.0,amqMin:28.0,amqMax:42.0,amqTrans:39.0,ol:97,sl:11,tl:21,adr:240,adrMin:175,adrMax:340,ob:78,cb:25,fb:2600,tb:21,info:"Milano Centro: 4+4 ~28-42 €/mq | B&B/Hotel ~175-340 €/notte"},
+  "milano|isola - porta nuova":{citta:"Milano",quartiere:"Isola - Porta Nuova",pmq:7400,acq:10,mt:3.3,propTax:2100,riv:2.3,inf:2,amq:27.5,amqMin:23.0,amqMax:33.0,amqTrans:31.0,ol:97,sl:11,tl:21,adr:185,adrMin:140,adrMax:250,ob:76,cb:25,fb:2300,tb:21,info:"Milano Isola: 4+4 ~23-33 €/mq | B&B/Hotel ~140-250 €/notte"},
+  "milano|navigli - tortona":{citta:"Milano",quartiere:"Navigli - Tortona",pmq:6500,acq:10,mt:3.3,propTax:1950,riv:2.1,inf:2,amq:25.0,amqMin:21.0,amqMax:30.0,amqTrans:28.5,ol:97,sl:11,tl:21,adr:170,adrMin:125,adrMax:230,ob:75,cb:25,fb:2200,tb:21,info:"Milano Navigli: 4+4 ~21-30 €/mq | B&B/Hotel ~125-230 €/notte"},
+  "bari|murat - centro":{citta:"Bari",quartiere:"Murat - Centro",pmq:3100,acq:10,mt:3.3,propTax:1350,riv:1.8,inf:2,amq:14.0,amqMin:11.5,amqMax:16.5,amqTrans:15.8,ol:95,sl:11,tl:21,adr:125,adrMin:90,adrMax:175,ob:70,cb:25,fb:1800,tb:21,info:"Bari Murat: 4+4 ~11.5-16.5 €/mq | B&B/Hotel ~90-175 €/notte"},
+  "bari|poggiofranco":{citta:"Bari",quartiere:"Poggiofranco",pmq:2950,acq:10,mt:3.3,propTax:1300,riv:1.7,inf:2,amq:13.0,amqMin:11.0,amqMax:15.0,amqTrans:14.5,ol:95,sl:11,tl:21,adr:110,adrMin:80,adrMax:150,ob:65,cb:25,fb:1750,tb:21,info:"Bari Poggiofranco: 4+4 ~11-15 €/mq | B&B ~80-150 €/notte"},
+  "bari|bari vecchia - san nicola":{citta:"Bari",quartiere:"Bari Vecchia - San Nicola",pmq:2650,acq:10,mt:3.3,propTax:1150,riv:1.8,inf:2,amq:13.5,amqMin:11.0,amqMax:16.0,amqTrans:15.0,ol:95,sl:11,tl:21,adr:135,adrMin:95,adrMax:190,ob:73,cb:25,fb:1800,tb:21,info:"Bari Vecchia: 4+4 ~11-16 €/mq | B&B/Case Vacanza ~95-190 €/notte"},
+  "bari|carrassi - san pasquale":{citta:"Bari",quartiere:"Carrassi - San Pasquale",pmq:2350,acq:10,mt:3.3,propTax:1100,riv:1.5,inf:2,amq:12.0,amqMin:10.0,amqMax:14.0,amqTrans:13.5,ol:95,sl:11,tl:21,adr:95,adrMin:70,adrMax:130,ob:63,cb:25,fb:1650,tb:21,info:"Bari Carrassi: 4+4 ~10-14 €/mq | Studenti/B&B ~70-130 €/notte"},
+  "collesalvetti|collesalvetti capoluogo":{citta:"Collesalvetti",quartiere:"Collesalvetti Capoluogo",pmq:1650,acq:10,mt:3.3,propTax:950,riv:1.2,inf:2,amq:9.5,amqMin:8.0,amqMax:11.0,amqTrans:10.8,ol:95,sl:11,tl:21,adr:80,adrMin:60,adrMax:105,ob:55,cb:24,fb:1500,tb:21,info:"Collesalvetti: 4+4 ~8-11 €/mq | B&B/Agriturismi ~60-105 €/notte"},
+  "collesalvetti|stagnolo - guasticce - vicarello":{citta:"Collesalvetti",quartiere:"Stagnolo - Guasticce - Vicarello",pmq:1750,acq:10,mt:3.3,propTax:980,riv:1.3,inf:2,amq:10.0,amqMin:8.5,amqMax:11.5,amqTrans:11.2,ol:95,sl:11,tl:21,adr:85,adrMin:65,adrMax:110,ob:57,cb:24,fb:1500,tb:21,info:"Stagnolo/Vicarello: 4+4 ~8.5-11.5 €/mq | B&B ~65-110 €/notte"},
+  "vinci|vinci capoluogo":{citta:"Vinci",quartiere:"Vinci Capoluogo",pmq:1900,acq:10,mt:3.3,propTax:1020,riv:1.4,inf:2,amq:10.2,amqMin:8.8,amqMax:12.0,amqTrans:11.5,ol:95,sl:11,tl:21,adr:100,adrMin:75,adrMax:140,ob:64,cb:24,fb:1600,tb:21,info:"Vinci Centro: 4+4 ~8.8-12 €/mq | B&B/Turismo ~75-140 €/notte"},
+  "vinci|sovigliana - spico":{citta:"Vinci",quartiere:"Sovigliana - Spico",pmq:2050,acq:10,mt:3.3,propTax:1080,riv:1.5,inf:2,amq:10.8,amqMin:9.2,amqMax:12.8,amqTrans:12.2,ol:95,sl:11,tl:21,adr:90,adrMin:68,adrMax:125,ob:60,cb:24,fb:1600,tb:21,info:"Sovigliana: 4+4 ~9.2-12.8 €/mq | B&B ~68-125 €/notte"}
+};
+
+let DB=Object.assign({},DEF,JSON.parse(localStorage.getItem("custom_cities_db_v3")||"{}"));
+let ZLIST=JSON.parse(localStorage.getItem("city_zones_list_v1")||"{}");
+
+const mk=()=>({
+  citta:"",quartiere:"",mode:"mq",mqTarget:90,cap:500000,pmq:0,acq:0,mp:0,mt:3.3,ma:20,ris:0,det:0,propTax:0,riv:1.5,inf:2,
+  amq:0,amqMin:0,amqMax:0,amqTrans:0,ol:95,sl:10,tl:0,
+  adr:0,adrMin:0,adrMax:0,ob:65,cb:22,fb:0,tb:0,
+  info:"",err:false,busy:false
+});
+
+let S;
+try{
+  const urlP=new URLSearchParams(window.location.search);
+  if(urlP.has("d")){
+    const dec=JSON.parse(decodeURIComponent(escape(atob(urlP.get("d")))));
+    S=Array.isArray(dec)&&dec.length===3?dec.map(x=>Object.assign(mk(),x,{busy:false})):[mk(),mk(),mk()];
+  }else{
+    const saved=JSON.parse(localStorage.getItem("saved_slots_v3"));
+    S=Array.isArray(saved)&&saved.length===3?saved.map(x=>Object.assign(mk(),x,{busy:false})):[mk(),mk(),mk()];
+  }
+}catch(e){S=[mk(),mk(),mk()]}
+
+const saveState=()=>localStorage.setItem("saved_slots_v3",JSON.stringify(S.map(({busy,...rest})=>rest)));
+const F=n=>isFinite(n)?Math.round(n).toLocaleString("it-IT")+" €":"0 €";
+const E=(t,p,k)=>{const e=document.createElement(t);if(p)Object.assign(e,p);if(k)k.forEach(x=>e.append(x));return e};
+const capWord=s=>s.replace(/\b\w/g,l=>l.toUpperCase());
+
+function shareLink(){
+  const clean=S.map(({busy,info,err,...rest})=>rest);
+  const enc=btoa(unescape(encodeURIComponent(JSON.stringify(clean))));
+  const fullUrl=window.location.origin+window.location.pathname+"?d="+enc;
+  navigator.clipboard.writeText(fullUrl).then(()=>alert("Link dell'analisi copiato negli appunti! Ora puoi incollarlo su WhatsApp o email.")).catch(()=>prompt("Copia questo link:",fullUrl));
+}
+
+function getUniqueCities(){
+  const map=new Map();
+  Object.values(DB).forEach(v=>{const c=(v.citta||"").trim();if(c)map.set(c.toLowerCase(),capWord(c))});
+  Object.keys(ZLIST).forEach(k=>{if(k)map.set(k.toLowerCase(),capWord(k))});
+  return Array.from(map.values()).sort();
+}
+
+function getZonesForCity(cityName){
+  const q=(cityName||"").trim().toLowerCase();
+  const map=new Map();
+  Object.entries(DB).forEach(([k,v])=>{
+    const vc=(v.citta||"").trim().toLowerCase();
+    if(!q||vc===q||vc.includes(q)){
+      const qn=v.quartiere||"Centro";
+      map.set(qn.toLowerCase(),{citta:v.citta,quartiere:qn,data:v,saved:true});
+    }
+  });
+  if(q&&ZLIST[q]&&Array.isArray(ZLIST[q])){
+    ZLIST[q].forEach(zName=>{
+      const zk=zName.trim().toLowerCase();
+      if(zk&&!map.has(zk)){
+        map.set(zk,{citta:capWord(q),quartiere:capWord(zName),data:null,saved:false});
+      }
+    });
+  }
+  return Array.from(map.values()).sort((a,b)=>a.quartiere.localeCompare(b.quartiere));
+}
+
+function applyZoneEntry(i,entry){
+  if(!entry)return;
+  const keepMode=S[i].mode||"mq";
+  const keepMq=S[i].mqTarget||90;
+  const keepCap=S[i].cap||500000;
+  Object.assign(S[i],entry,{
+    citta:entry.citta||S[i].citta,
+    quartiere:entry.quartiere||S[i].quartiere,
+    mode:keepMode,mqTarget:keepMq,cap:keepCap,err:false
+  });
+  saveState();build();
+}
+
+function saveZone(i,inf){
+  const c=S[i].citta.trim();if(!c)return;
+  const q=S[i].quartiere.trim()||"Centro";
+  const key=(c+"|"+q).toLowerCase();
+  const en={
+    citta:capWord(c),quartiere:capWord(q),
+    pmq:+S[i].pmq||0,acq:+S[i].acq||0,mt:+S[i].mt||0,propTax:+S[i].propTax||0,riv:+S[i].riv||0,inf:+S[i].inf||0,
+    amq:+S[i].amq||0,
+    amqMin:+S[i].amqMin||+(S[i].amq*0.85).toFixed(1),
+    amqMax:+S[i].amqMax||+(S[i].amq*1.15).toFixed(1),
+    amqTrans:+S[i].amqTrans||+(S[i].amq*1.12).toFixed(1),
+    ol:+S[i].ol||0,sl:+S[i].sl||0,tl:+S[i].tl||0,
+    adr:+S[i].adr||0,
+    adrMin:+S[i].adrMin||Math.round(S[i].adr*0.75),
+    adrMax:+S[i].adrMax||Math.round(S[i].adr*1.30),
+    ob:+S[i].ob||0,cb:+S[i].cb||0,fb:+S[i].fb||0,tb:+S[i].tb||0,
+    info:inf||("Salvata: "+capWord(c)+" - "+capWord(q))
+  };
+  DB[key]=en;
+  localStorage.setItem("custom_cities_db_v3",JSON.stringify(DB));
+  S[i].citta=en.citta;S[i].quartiere=en.quartiere;S[i].info=en.info;S[i].err=false;
+  saveState();
+}
+
+async function callServerAI(payload){
+  const res=await fetch("/api/cerca",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify(payload)
+  });
+  const d=await res.json();
+  if(!res.ok)throw new Error(d.error||("Errore server "+res.status));
+  return d;
+}
+
+async function fetchCityZonesList(i){
+  const ct=S[i].citta.trim();
+  if(!ct){S[i].info="Scrivi prima il nome della città.";S[i].err=true;build();return}
+  S[i].busy=true;S[i].err=false;S[i].info="Scaricamento elenco quartieri reali di "+ct+"...";build();
+  try{
+    const d=await callServerAI({action:"zones",citta:ct});
+    if(Array.isArray(d.quartieri)&&d.quartieri.length>0){
+      ZLIST[ct.toLowerCase()]=d.quartieri;
+      localStorage.setItem("city_zones_list_v1",JSON.stringify(ZLIST));
+      S[i].citta=capWord(ct);
+      S[i].quartiere="";
+      S[i].info="Trovati "+d.quartieri.length+" quartieri per "+capWord(ct)+". Clicca sulla casella Quartiere per sceglierne uno!";
+      S[i].err=false;
+    }else{
+      throw new Error("Nessun quartiere trovato");
+    }
+  }catch(e){S[i].err=true;S[i].info="Errore AI: "+e.message}
+  S[i].busy=false;saveState();build();
+}
+
+async function fetchZoneData(i,forcedZone){
+  const ct=S[i].citta.trim();
+  const qt=(forcedZone||S[i].quartiere).trim();
+  if(!ct){S[i].info="Scrivi prima la città.";S[i].err=true;build();return}
+  if(!qt){return fetchCityZonesList(i)}
+  S[i].quartiere=qt;
+  S[i].busy=true;S[i].err=false;S[i].info="Analisi prezzi 2026 per "+ct+" — "+qt+"...";build();
+  try{
+    const p=await callServerAI({action:"data",citta:ct,quartiere:qt,mq:S[i].mqTarget||90});
+    const keepMode=S[i].mode||"mq",keepMq=S[i].mqTarget||90,keepCap=S[i].cap||500000;
+    Object.assign(S[i],p,{citta:capWord(ct),quartiere:capWord(qt),mode:keepMode,mqTarget:keepMq,cap:keepCap,busy:false,err:false});
+    saveZone(i,p.info||("Dati caricati: "+ct+" - "+qt));
+  }catch(e){S[i].busy=false;S[i].err=true;S[i].info="Errore AI: "+e.message}
+  build();
+}
+
+function exportDB(){const a=E("a",{href:URL.createObjectURL(new Blob([JSON.stringify({DB,ZLIST},null,2)],{type:"application/json"})),download:"archivio_immobiliare.json"});document.body.append(a);a.click();a.remove()}
+function importDB(ev){const f=ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=e=>{try{const j=JSON.parse(e.target.result);if(j.DB)DB=Object.assign({},DB,j.DB);if(j.ZLIST)ZLIST=Object.assign({},ZLIST,j.ZLIST);localStorage.setItem("custom_cities_db_v3",JSON.stringify(DB));localStorage.setItem("city_zones_list_v1",JSON.stringify(ZLIST));alert("Archivio aggiornato!")}catch(x){alert("File JSON non valido")}};r.readAsText(f)}
+
+function calc(s){
+  const ltv=Math.min(Math.max((+s.mp||0)/100,0),.95),acq=(+s.acq||0)/100,ris=+s.ris||0,pmq=+s.pmq||0;
+  let pr=0,mut=0,mq=0,cap=0,speseAcqEuro=0,totOperazione=0;
+  if(s.mode==="cap"){
+    cap=+s.cap||0;pr=(1-ltv+acq)>0?Math.max(0,cap-ris)/(1-ltv+acq):0;mut=pr*ltv;mq=pmq>0?pr/pmq:0;speseAcqEuro=pr*acq;totOperazione=pr+speseAcqEuro+ris;
+  }else{
+    mq=+s.mqTarget||0;pr=mq*pmq;mut=pr*ltv;speseAcqEuro=pr*acq;totOperazione=pr+speseAcqEuro+ris;cap=Math.max(0,totOperazione-mut);
+  }
+  let rata=0,int1=0,qcap1=0,deb10=0;
+  if(mut>0&&s.ma>0){
+    const r=(+s.mt||0)/100,n=+s.ma,a10=Math.min(10,n);
+    if(r>0){rata=mut*(r*Math.pow(1+r,n))/(Math.pow(1+r,n)-1);int1=mut*r;qcap1=rata-int1;deb10=mut*(Math.pow(1+r,n)-Math.pow(1+r,a10))/(Math.pow(1+r,n)-1)}
+    else{rata=mut/n;qcap1=rata;deb10=Math.max(0,mut-rata*a10)}
+  }
+  const det=(ris*((+s.det||0)/100))/10,eq10=pr*Math.pow(1+(+s.riv||0)/100,10)-deb10;
+  const g=(+s.inf||0)/100,m10=g===0?10:(Math.pow(1+g,10)-1)/g,rp10=rata*Math.min(10,+s.ma||0),tp=+s.propTax||0;
+  const ll=mq*(+s.amq||0)*12*((+s.ol||0)/100),nol=ll*(1-(+s.sl||0)/100-(+s.tl||0)/100)-tp+det;
+  const fl1=nol-rata,pl10=eq10+(nol*m10-rp10),rl=cap>0?(fl1/cap)*100:0;
+  const lb=(+s.adr||0)*365*((+s.ob||0)/100),nob=lb*(1-(+s.cb||0)/100-(+s.tb||0)/100)-(+s.fb||0)-tp+det;
+  const fb1=nob-rata,pb10=eq10+(nob*m10-rp10),rb=cap>0?(fb1/cap)*100:0;
+  return{pr,mut,mq,cap,speseAcqEuro,totOperazione,rata,int1,qcap1,deb10,fl1,pl10,rl,fb1,pb10,rb};
+}
+
+function cityDropdownInput(i){
+  const el=E("input",{type:"text",value:S[i].citta,placeholder:"Scegli o scrivi città...",autocomplete:"off"});
+  const dd=E("div",{className:"dd"});
+  const renderDD=(filter)=>{
+    dd.innerHTML="";
+    const q=(filter||"").trim().toLowerCase();
+    const cities=getUniqueCities().filter(c=>!q||c.toLowerCase().includes(q));
+    if(cities.length===0){dd.classList.remove("open");return}
+    cities.forEach(cName=>{
+      const zones=getZonesForCity(cName);
+      const item=E("div",{className:"dd-it"},[
+        E("span",{textContent:cName}),
+        E("span",{className:"dd-tag",textContent:zones.length+" quartieri"})
+      ]);
+      item.onmousedown=e=>{
+        e.preventDefault();dd.classList.remove("open");
+        S[i].citta=cName;S[i].quartiere="";
+        S[i].info="Scegli ora il quartiere di "+cName+" nella tendina accanto.";
+        S[i].err=false;saveState();build();
+      };
+      dd.append(item);
+    });
+    dd.classList.add("open");
+  };
+  el.onfocus=()=>renderDD(el.value);
+  el.oninput=e=>{S[i].citta=e.target.value;saveState();updRes();renderDD(e.target.value)};
+  el.onblur=()=>setTimeout(()=>dd.classList.remove("open"),150);
+  return E("label",{},["Città / Comune",el,dd]);
+}
+
+function zoneDropdownInput(i){
+  const el=E("input",{type:"text",value:S[i].quartiere,placeholder:"Scegli quartiere...",autocomplete:"off"});
+  const dd=E("div",{className:"dd"});
+  const renderDD=(filter)=>{
+    dd.innerHTML="";
+    const q=(filter||"").trim().toLowerCase();
+    const zones=getZonesForCity(S[i].citta).filter(z=>!q||z.quartiere.toLowerCase().includes(q));
+    if(zones.length===0){dd.classList.remove("open");return}
+    zones.forEach(z=>{
+      const subTxt=z.saved?("4+4: "+(z.data.amq||0)+" €/mq | Breve: "+(z.data.adr||0)+" €/notte"):"Clicca per scaricare i prezzi AI di questa zona";
+      const tagTxt=z.saved?((z.data.pmq||0).toLocaleString("it-IT")+" €/m²"):"Scarica AI";
+      const item=E("div",{className:"dd-it"},[
+        E("div",{},[E("span",{textContent:z.quartiere}),E("span",{className:"dd-sub",textContent:subTxt})]),
+        E("span",{className:"dd-tag"+(z.saved?"":" new"),textContent:tagTxt})
+      ]);
+      item.onmousedown=e=>{
+        e.preventDefault();dd.classList.remove("open");
+        if(z.saved&&z.data)applyZoneEntry(i,z.data);
+        else fetchZoneData(i,z.quartiere);
+      };
+      dd.append(item);
+    });
+    dd.classList.add("open");
+  };
+  el.onfocus=()=>renderDD(el.value);
+  el.oninput=e=>{S[i].quartiere=e.target.value;saveState();updRes();renderDD(e.target.value)};
+  el.onblur=()=>setTimeout(()=>dd.classList.remove("open"),150);
+  return E("label",{},["Quartiere / Micro-zona",el,dd]);
+}
+
+function inp(i,k,lbl,st){
+  const v=S[i][k],el=E("input",{type:"number",value:v===0?"":v,placeholder:"0"});
+  if(st)el.step=st;
+  el.oninput=e=>{S[i][k]=parseFloat(e.target.value)||0;saveState();updRes()};
+  return E("label",{},[lbl,el]);
+}
+
+function setMode(i,newMode){
+  const cur=calc(S[i]);S[i].mode=newMode;
+  if(newMode==="mq"&&cur.mq>0)S[i].mqTarget=Math.round(cur.mq);
+  else if(newMode==="cap"&&cur.cap>0)S[i].cap=Math.round(cur.cap);
+  saveState();build();
+}
+
+function slotTitle(s,i){
+  const c=s.citta.trim(),q=s.quartiere.trim();
+  if(c&&q)return c+" — "+q;
+  if(c)return c;
+  return "Opzione "+(i+1);
+}
+
+function build(){
+  const g=document.getElementById("G");g.innerHTML="";
+  S.forEach((s,i)=>{
+    const isMq=s.mode!=="cap";
+    const modeSwitcher=E("div",{className:"mode-bar"},[
+      E("button",{type:"button",className:"mode-btn"+(isMq?" act":""),textContent:"Calcola da Metri Quadri (m²)",onclick:()=>setMode(i,"mq")}),
+      E("button",{type:"button",className:"mode-btn"+(!isMq?" act":""),textContent:"Calcola da Capitale (€)",onclick:()=>setMode(i,"cap")})
+    ]);
+    const sizeRow=isMq
+      ?E("div",{className:"r2"},[inp(i,"mqTarget","Superficie Immobile (m²)",1),inp(i,"pmq","Prezzo Acquisto (€/m²)")])
+      :E("div",{className:"r2"},[inp(i,"cap","Capitale Proprio (€)"),inp(i,"pmq","Prezzo Acquisto (€/m²)")]);
+
+    g.append(E("div",{className:"card"},[
+      E("div",{className:"ch"},[E("span",{id:"t"+i,textContent:slotTitle(s,i)}),E("span",{id:"m"+i,className:"pos"})]),
+      E("div",{className:"r2"},[cityDropdownInput(i),zoneDropdownInput(i)]),
+      E("div",{className:"btn-row"},[
+        E("button",{className:"b-blu",textContent:s.busy?"Attendere...":"1. Carica Quartieri AI",disabled:s.busy,onclick:()=>fetchCityZonesList(i)}),
+        E("button",{className:"b-ai",textContent:s.busy?"Attendere...":"2. Analizza Prezzi Zona",disabled:s.busy,onclick:()=>fetchZoneData(i)})
+      ]),
+      E("div",{style:"margin-top:5px"},[E("button",{className:"b-amb",style:"width:100%",textContent:"Salva Modifiche Zona in Locale",onclick:()=>{saveZone(i);build()}})]),
+      E("div",{className:"note"+(s.err?" err":""),textContent:s.info||""}),
+      E("div",{className:"mkt-box",id:"mkt"+i}),
+      E("div",{className:"sec",textContent:"1. Dimensione Immobile, Capitale e Mutuo"}),
+      modeSwitcher,sizeRow,
+      E("div",{className:"r3"},[inp(i,"mp","Mutuo (%)",5),inp(i,"mt","Tasso (%)",0.1),inp(i,"ma","Durata (Anni)")]),
+      E("div",{className:"r3"},[inp(i,"acq","Spese Acq. (%)",0.5),inp(i,"ris","Ristrutturaz. (€)"),inp(i,"det","Detrazione (%)")]),
+      E("div",{className:"r3"},[inp(i,"propTax","Tassa Patrim. (€/a)"),inp(i,"riv","Rivalutaz. (%/a)",0.1),inp(i,"inf","Inflazione (%/a)",0.1)]),
+      E("div",{className:"sec",textContent:"2. Affitto Medio/Lungo Termine (4+4 e Transitori)"}),
+      E("div",{className:"r2"},[inp(i,"amq","Canone Utilizzato (€/m²/mese)",0.1),inp(i,"ol","Occupazione (%)")]),
+      E("div",{className:"r3"},[inp(i,"amqMin","Min 4+4 (€/m²)",0.1),inp(i,"amqMax","Max 4+4 (€/m²)",0.1),inp(i,"amqTrans","Transitorio (€/m²)",0.1)]),
+      E("div",{className:"r2"},[inp(i,"sl","Spese Gestione (%)"),inp(i,"tl","Tasse Affitto (%)",0.5)]),
+      E("div",{className:"sec",textContent:"3. Affitto a Breve Termine (B&B, Case Vacanza e Hotel)"}),
+      E("div",{className:"r2"},[inp(i,"adr","Tariffa Media Notte (€)"),inp(i,"ob","Occupazione Notti (%)")]),
+      E("div",{className:"r2"},[inp(i,"adrMin","Tariffa Bassa Stagione (€)"),inp(i,"adrMax","Tariffa Alta Stagione (€)")]),
+      E("div",{className:"r3"},[inp(i,"cb","Comm.+Gest. (%)"),inp(i,"fb","Costi Fissi (€/a)"),inp(i,"tb","Tasse Breve (%)",0.5)]),
+      E("div",{className:"box a",id:"ba"+i}),E("div",{className:"box",id:"bl"+i}),E("div",{className:"box g",id:"bb"+i})
+    ]));
+  });
+  updRes();
+}
+
+function updRes(){
+  const res=S.map(calc);
+  res.forEach((r,i)=>{
+    const s=S[i];
+    document.getElementById("t"+i).textContent=slotTitle(s,i);
+    document.getElementById("m"+i).textContent=r.mq>0?r.mq.toFixed(1)+" m² | "+F(r.pr):"";
+    const mqTxt=r.mq>0?" ("+Math.round(r.mq)+" m²)":"";
+    const m44Min=r.mq>0&&s.amqMin>0?" → "+F(r.mq*s.amqMin)+"/mese":"";
+    const m44Max=r.mq>0&&s.amqMax>0?" – "+F(r.mq*s.amqMax)+"/mese":"";
+    const mTr=r.mq>0&&s.amqTrans>0?" ("+F(r.mq*s.amqTrans)+"/mese)":"";
+
+    document.getElementById("mkt"+i).innerHTML=
+      '<div class="bt" style="margin-bottom:5px;color:#38bdf8">Polso Mercato Affitti della Zona'+mqTxt+'</div>'+
+      '<div class="mkt-row"><span class="mkt-lbl">Contratto 4+4 (Range):</span><span class="mkt-val">'+(s.amqMin||0)+' – '+(s.amqMax||0)+' €/m²'+m44Min+m44Max+'</span></div>'+
+      '<div class="mkt-row"><span class="mkt-lbl">Contratto Transitorio (1-18 mesi):</span><span class="mkt-val">'+(s.amqTrans||0)+' €/m²/mese'+mTr+'</span></div>'+
+      '<div class="mkt-row"><span class="mkt-lbl">B&B / Case Vacanza / Hotel:</span><span class="mkt-val">'+(s.adrMin||0)+' – '+(s.adrMax||0)+' €/notte (Media '+(s.adr||0)+' €)</span></div>';
+
+    document.getElementById("ba"+i).innerHTML=
+      '<div class="bt">Costo Immobile, Capitale & Mutuo</div>'+
+      '<div class="ln"><span>Prezzo Immobile ('+r.mq.toFixed(1)+' m²):</span><b>'+F(r.pr)+'</b></div>'+
+      '<div class="ln"><span>Spese Acq. + Ristrutt.:</span><b>'+F(r.speseAcqEuro+(+s.ris||0))+' (Tot. '+F(r.totOperazione)+')</b></div>'+
+      '<div class="ln"><span>Capitale Proprio / Mutuo:</span><b class="pos">'+F(r.cap)+'</b> <b>/ '+F(r.mut)+'</b></div>'+
+      '<div class="ln"><span>Rata Annua (Cap/Int):</span><b>'+F(r.rata)+' ('+F(r.qcap1)+' / '+F(r.int1)+')</b></div>'+
+      '<div class="ln"><span>Debito Residuo 10 Anni:</span><b>'+F(r.deb10)+'</b></div>';
+
+    document.getElementById("bl"+i).innerHTML='<div class="bt">Affitto Medio/Lungo Termine</div><div class="ln"><span>Flusso Anno 1:</span><b class="'+(r.fl1<0?'neg':'blu')+'">'+F(r.fl1)+' ('+r.rl.toFixed(2)+'% ROI)</b></div><div class="ln"><span>Patrimonio 10 Anni:</span><b class="blu">'+F(r.pl10)+'</b></div>';
+    document.getElementById("bb"+i).innerHTML='<div class="bt">Affitto a Breve Termine</div><div class="ln"><span>Flusso Anno 1:</span><b class="'+(r.fb1<0?'neg':'pos')+'">'+F(r.fb1)+' ('+r.rb.toFixed(2)+'% ROI)</b></div><div class="ln"><span>Patrimonio 10 Anni:</span><b class="pos">'+F(r.pb10)+'</b></div>';
+  });
+  draw(res);
+}
+
+function draw(res){
+  const cv=document.getElementById("C"),cx=cv.getContext("2d");
+  const dpr=window.devicePixelRatio||1,rect=cv.getBoundingClientRect();
+  cv.width=rect.width*dpr;cv.height=280*dpr;cx.scale(dpr,dpr);
+  const W=rect.width,H=280;cx.clearRect(0,0,W,H);
+  const vals=res.flatMap(r=>[r.pl10,r.pb10]);
+  const maxV=Math.max(100000,...vals)*1.15,minV=Math.min(0,...vals)*1.15,range=maxV-minV;
+  const pL=68,pB=35,pT=28,pR=16,w=W-pL-pR,h=H-pT-pB,zeroY=pT+(maxV/range)*h;
+  cx.font="11px system-ui,sans-serif";
+  for(let i=0;i<=5;i++){
+    const val=maxV-(range*i/5),y=pT+h*i/5;
+    cx.strokeStyle="#334155";cx.lineWidth=1;cx.beginPath();cx.moveTo(pL,y);cx.lineTo(pL+w,y);cx.stroke();
+    cx.fillStyle="#94a3b8";cx.textAlign="right";cx.fillText(Math.round(val/1000)+"k €",pL-8,y+4);
+  }
+  cx.strokeStyle="#64748b";cx.lineWidth=1.5;cx.beginPath();cx.moveTo(pL,zeroY);cx.lineTo(pL+w,zeroY);cx.stroke();
+  const gw=w/3,bw=Math.min(48,gw*0.28);
+  res.forEach((r,i)=>{
+    const x=pL+gw*i+gw/2;
+    const drawBar=(val,offsetX,posColor)=>{
+      const barH=Math.abs(val)/range*h,y=val>=0?zeroY-barH:zeroY;
+      cx.fillStyle=val>=0?posColor:"#f87171";cx.fillRect(x+offsetX,y,bw,Math.max(2,barH));
+      cx.fillStyle=val>=0?"#f8fafc":"#fca5a5";cx.font="bold 10px system-ui,sans-serif";cx.textAlign="center";
+      cx.fillText(Math.round(val/1000)+"k €",x+offsetX+bw/2,val>=0?y-6:y+barH+13);
+    };
+    drawBar(r.pl10,-bw-4,"#38bdf8");drawBar(r.pb10,4,"#34d399");
+    cx.fillStyle="#e2e8f0";cx.font="bold 11px system-ui,sans-serif";cx.textAlign="center";
+    const lbl=slotTitle(S[i],i);cx.fillText(lbl.length>22?lbl.slice(0,21)+"…":lbl,x,H-10);
+  });
+}
+
+window.addEventListener("resize",()=>draw(S.map(calc)));
+function rst(){localStorage.removeItem("saved_slots_v3");window.history.replaceState({},document.title,window.location.pathname);S=[mk(),mk(),mk()];build()}
+
+function csv(){
+  const r=S.map(calc);
+  const hd=["Parametro",slotTitle(S[0],0),slotTitle(S[1],1),slotTitle(S[2],2)];
+  const rows=[
+    ["Città",S[0].citta,S[1].citta,S[2].citta],
+    ["Quartiere",S[0].quartiere,S[1].quartiere,S[2].quartiere],
+    ["Superficie (mq)",r[0].mq.toFixed(1),r[1].mq.toFixed(1),r[2].mq.toFixed(1)],
+    ["Prezzo Acquisto (€/mq)",S[0].pmq,S[1].pmq,S[2].pmq],
+    ["Prezzo Immobile (€)",Math.round(r[0].pr),Math.round(r[1].pr),Math.round(r[2].pr)],
+    ["Capitale Proprio (€)",Math.round(r[0].cap),Math.round(r[1].cap),Math.round(r[2].cap)],
+    ["Mutuo (€)",Math.round(r[0].mut),Math.round(r[1].mut),Math.round(r[2].mut)],
+    ["Canone 4+4 Medio (€/mq)",S[0].amq,S[1].amq,S[2].amq],
+    ["Canone Transitorio (€/mq)",S[0].amqTrans,S[1].amqTrans,S[2].amqTrans],
+    ["Tariffa Notte Breve (€)",S[0].adr,S[1].adr,S[2].adr],
+    ["Flusso Anno 1 Lungo (€)",Math.round(r[0].fl1),Math.round(r[1].fl1),Math.round(r[2].fl1)],
+    ["Patrimonio 10 Anni Lungo (€)",Math.round(r[0].pl10),Math.round(r[1].pl10),Math.round(r[2].pl10)],
+    ["Flusso Anno 1 Breve (€)",Math.round(r[0].fb1),Math.round(r[1].fb1),Math.round(r[2].fb1)],
+    ["Patrimonio 10 Anni Breve (€)",Math.round(r[0].pb10),Math.round(r[1].pb10),Math.round(r[2].pb10)]
+  ];
+  const csvContent="\uFEFF"+[hd.join(";")].concat(rows.map(x=>x.join(";"))).join("\n");
+  const a=E("a",{href:URL.createObjectURL(new Blob([csvContent],{type:"text/csv;charset=utf-8;"})),download:"analisi_immobiliare_"+new Date().toISOString().slice(0,10)+".csv"});
+  document.body.append(a);a.click();a.remove();
+}
+
+build();
+</script>
+</body>
+</html>
